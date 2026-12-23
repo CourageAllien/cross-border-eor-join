@@ -1,0 +1,20 @@
+[
+  {
+    "id": "lev-1",
+    "text": "Payments Counsel",
+    "categories": {
+      "location": "Amsterdam",
+      "allLocations": ["Amsterdam", "Remote"],
+      "locationDetails": {"city": "Amsterdam", "country": "NL"}
+    },
+    "country": "NL",
+    "hostedUrl": "https://jobs.lever.co/helio/lev-1"
+  },
+  {
+    "id": "lev-2",
+    "text": "Community Manager",
+    "categories": {"location": "Worldwide"},
+    "country": null,
+    "hostedUrl": "https://jobs.lever.co/helio/lev-2"
+  }
+]

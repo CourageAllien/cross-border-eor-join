@@ -1,0 +1,32 @@
+{
+  "northwindanalytics.example|DE": {
+    "status": "no_local_entity_found",
+    "notes": "Fixture: no German registration matched Northwind Analytics"
+  },
+  "northwindanalytics.example|GB": {
+    "status": "needs_manual_check",
+    "notes": "Fixture: similarly named UK companies need a manual review"
+  },
+  "heliopayments.example|NL": {
+    "status": "no_local_entity_found",
+    "notes": "Fixture: no Dutch registration matched Helio Payments"
+  },
+  "heliopayments.example|US": {
+    "status": "entity_exists",
+    "notes": "Fixture: Helio Payments Inc. is registered in the United States",
+    "matched_name": "Helio Payments Inc.",
+    "jurisdiction_code": "us_de",
+    "company_number": "0000001"
+  },
+  "cedarrobotics.example|ES": {
+    "status": "no_local_entity_found",
+    "notes": "Fixture: no Spanish registration matched Cedar Robotics"
+  },
+  "atlasfreight.example|MX": {
+    "status": "entity_exists",
+    "notes": "Fixture: Atlas Freight Mexico is already registered",
+    "matched_name": "Atlas Freight Mexico SA de CV",
+    "jurisdiction_code": "mx",
+    "company_number": "AFM-100"
+  }
+}

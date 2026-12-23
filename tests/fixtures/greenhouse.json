@@ -1,0 +1,18 @@
+{
+  "jobs": [
+    {
+      "id": 101,
+      "title": "Staff Data Engineer",
+      "location": {"name": "Berlin, Germany"},
+      "absolute_url": "https://boards.greenhouse.io/northwind/jobs/101",
+      "offices": [{"name": "Berlin"}]
+    },
+    {
+      "id": 102,
+      "title": "Product Designer",
+      "location": {"name": "San Francisco, CA"},
+      "absolute_url": "https://boards.greenhouse.io/northwind/jobs/102"
+    }
+  ],
+  "meta": {"total": 2}
+}

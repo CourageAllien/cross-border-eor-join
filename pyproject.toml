@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cross-border-eor-join"
+version = "0.1.0"
+description = "Join international job postings against corporate registries and draft EOR outreach."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Courage Allien" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+cross-border-eor-join = "cross_border_eor_join.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
