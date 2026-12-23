@@ -17,7 +17,7 @@ The tool writes drafts only. It never sends email.
 7. Writes:
    - `outputs/cross_border_triggers.csv`
    - `outputs/country_breakdown.json`
-   - `outputs/email_drafts.csv` (PlusVibe-ready)
+   - `outputs/email_drafts.csv` formatted for Instantly.ai by default, or Smartlead, PlusVibe, and generic CSV sequencers
 
 Each `(company, target_country)` is classified as `no_local_entity_found`, `entity_exists`, or `needs_manual_check`. Drafts are generated for the first and third statuses.
 
@@ -36,6 +36,8 @@ The sample path is fully offline. It uses `data/sample_companies.csv`, `data/sam
 
 ```bash
 python -m cross_border_eor_join run --sample --reset-state
+python -m cross_border_eor_join run --sample --reset-state --sequencer smartlead
+python -m cross_border_eor_join run --sample --reset-state --sequencer all
 python -m cross_border_eor_join lint outputs/email_drafts.csv
 pytest -q
 ```
@@ -73,6 +75,20 @@ Set `OPENCORPORATES_API_KEY` in `.env` to search OpenCorporates by company name 
 
 A fixture file can be passed with `--registry-fixture data/sample_registry.json`.
 
+## Sequencer CSV exports
+
+`--sequencer` controls the draft CSV headers. The default is `instantly`. The CLI writes drafts only and never sends email.
+
+| Value | File | Standard fields |
+| --- | --- | --- |
+| `instantly` | `outputs/email_drafts.csv` | `email`, `first_name`, `last_name`, `company_name`, `website`, `subject`, `body`, plus flat custom variables |
+| `smartlead` | `outputs/email_drafts.csv` | `email`, `first_name`, `last_name`, `company_name`, `website`, `location`, `subject`, `body`, plus custom fields |
+| `plusvibe` | `outputs/email_drafts.csv` | `email`, `first_name`, `last_name`, `company_name`, `company_website`, `subject`, `body`, plus custom variables |
+| `generic` | `outputs/email_drafts.csv` | Portable CSV for any other CSV-based sequencer |
+| `all` | `email_drafts.csv` plus `email_drafts_<sequencer>.csv` | Writes every format in one run |
+
+Custom personalization columns include `target_country`, `hq_country`, `entity_status`, `role_count`, and `sample_roles`. Instantly headers stay within the 20-character column-name limit.
+
 ## Copy rules
 
 Drafts share an updated country hiring guide covering employer taxes, local compliance, and onboarding the first few hires without a months-long subsidiary setup.
@@ -89,6 +105,7 @@ The built-in linter rejects:
 ```bash
 python -m cross_border_eor_join run --sample --include-seen
 python -m cross_border_eor_join run --companies targets.csv --jobs-csv jobs.csv --reset-state
+python -m cross_border_eor_join run --sample --sequencer plusvibe
 python -m cross_border_eor_join lint outputs/email_drafts.csv
 ```
 

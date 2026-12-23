@@ -8,6 +8,7 @@ from pathlib import Path
 from cross_border_eor_join.envutil import load_dotenv
 from cross_border_eor_join.linter import lint_drafts
 from cross_border_eor_join.pipeline import PipelineConfig, run_pipeline
+from cross_border_eor_join.sequencers import DEFAULT_SEQUENCER, SEQUENCER_CHOICES
 
 
 def _data_file(name: str) -> Path:
@@ -41,6 +42,15 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--registry-fixture", type=Path, default=None)
     run.add_argument("--include-seen", action="store_true", help="Re-emit previously seen triggers")
     run.add_argument("--reset-state", action="store_true", help="Clear the SQLite seen cache first")
+    run.add_argument(
+        "--sequencer",
+        choices=SEQUENCER_CHOICES,
+        default=DEFAULT_SEQUENCER,
+        help=(
+            "Draft CSV format: instantly (default), smartlead, plusvibe, generic, "
+            "or all to write each format"
+        ),
+    )
     run.add_argument("--env-file", type=Path, default=Path(".env"))
 
     lint = sub.add_parser("lint", help="Lint email draft CSV files")
@@ -79,6 +89,7 @@ def _run_command(args: argparse.Namespace) -> int:
         registry_fixture=registry_fixture,
         include_seen=args.include_seen,
         reset_state=args.reset_state,
+        sequencer=args.sequencer,
     )
     result = run_pipeline(config)
     print(
@@ -87,9 +98,11 @@ def _run_command(args: argparse.Namespace) -> int:
         f"wrote {len(result.triggers)} triggers and {len(result.drafts)} drafts "
         f"({result.skipped_seen} previously seen skipped)."
     )
+    print(f"Sequencer: {args.sequencer}")
     print(f"Outputs: {args.output_dir / 'cross_border_triggers.csv'}")
     print(f"         {args.output_dir / 'country_breakdown.json'}")
-    print(f"         {args.output_dir / 'email_drafts.csv'}")
+    for path in result.draft_files:
+        print(f"         {path}")
     return 0
 
 

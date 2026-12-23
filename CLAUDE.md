@@ -8,7 +8,7 @@ This repo is a portable Python CLI. Use it to find companies hiring outside HQ, 
 - `data/sample_companies.csv`: target accounts
 - `data/sample_jobs.csv`: offline job fixture
 - `data/sample_registry.json`: offline registry fixture
-- `outputs/`: generated triggers, country breakdown, PlusVibe drafts
+- `outputs/`: generated triggers, country breakdown, sequencer-ready drafts
 - `state/seen.db`: `(domain, target_country)` dedup cache
 
 ## CLI
@@ -16,11 +16,25 @@ This repo is a portable Python CLI. Use it to find companies hiring outside HQ, 
 ```bash
 pip install -e ".[dev]"
 python -m cross_border_eor_join run --sample --reset-state
+python -m cross_border_eor_join run --sample --reset-state --sequencer instantly
+python -m cross_border_eor_join run --sample --reset-state --sequencer all
 python -m cross_border_eor_join lint outputs/email_drafts.csv
 pytest -q
 ```
 
 Live mode omits `--sample` and fetches public ATS JSON. Pass `--jobs-csv path.csv` for offline or custom feeds.
+
+## Sequencer exports
+
+`--sequencer` accepts `instantly` (default), `smartlead`, `plusvibe`, `generic`, or `all`.
+
+- Instantly.ai: `email`, `first_name`, `last_name`, `company_name`, `website`, `subject`, `body`, plus flat custom variables under 20 characters
+- Smartlead: the same lead fields plus `location` and custom fields
+- PlusVibe: `company_website` instead of `website`, plus custom variables
+- Generic: portable CSV for any other CSV-based sequencer
+- `all`: writes `email_drafts.csv` in Instantly format and `email_drafts_<sequencer>.csv` for each format
+
+Keep every export draft-only. Never call a sending API.
 
 ## ATS adapters
 

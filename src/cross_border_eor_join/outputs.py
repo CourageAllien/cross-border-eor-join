@@ -7,6 +7,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from cross_border_eor_join.models import Trigger
+from cross_border_eor_join.sequencers import (
+    DEFAULT_SEQUENCER,
+    draft_output_paths,
+    fields_for,
+    format_drafts,
+)
 
 TRIGGER_FIELDS = [
     "company_name",
@@ -27,23 +33,7 @@ TRIGGER_FIELDS = [
     "first_seen_at",
 ]
 
-DRAFT_FIELDS = [
-    "email",
-    "first_name",
-    "last_name",
-    "company_name",
-    "domain",
-    "hq_country",
-    "target_country",
-    "target_country_name",
-    "entity_status",
-    "role_count",
-    "sample_roles",
-    "subject",
-    "body",
-    "custom_target_country",
-    "custom_hq_country",
-]
+DRAFT_FIELDS = fields_for(DEFAULT_SEQUENCER)
 
 
 def write_triggers_csv(path: Path, triggers: list[Trigger]) -> None:
@@ -55,13 +45,31 @@ def write_triggers_csv(path: Path, triggers: list[Trigger]) -> None:
             writer.writerow(trigger.to_row())
 
 
-def write_drafts_csv(path: Path, drafts: list[dict[str, str]]) -> None:
+def write_drafts_csv(
+    path: Path,
+    drafts: list[dict[str, str]],
+    sequencer: str = DEFAULT_SEQUENCER,
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    fieldnames = fields_for(sequencer)
+    rows = format_drafts(drafts, sequencer)
     with path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=DRAFT_FIELDS)
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
         writer.writeheader()
-        for draft in drafts:
-            writer.writerow({field: draft.get(field, "") for field in DRAFT_FIELDS})
+        for row in rows:
+            writer.writerow({field: row.get(field, "") for field in fieldnames})
+
+
+def write_sequencer_drafts(
+    output_dir: Path,
+    drafts: list[dict[str, str]],
+    sequencer: str = DEFAULT_SEQUENCER,
+) -> list[Path]:
+    written: list[Path] = []
+    for name, path in draft_output_paths(output_dir, sequencer):
+        write_drafts_csv(path, drafts, sequencer=name)
+        written.append(path)
+    return written
 
 
 def write_country_breakdown(path: Path, triggers: list[Trigger]) -> None:

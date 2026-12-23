@@ -7,7 +7,7 @@ from cross_border_eor_join.models import ENTITY_EXISTS, Trigger
 
 
 def draft_email(trigger: Trigger) -> dict[str, str] | None:
-    """Return a PlusVibe-ready draft, or None when outreach is not appropriate."""
+    """Return a sequencer-ready draft, or None when outreach is not appropriate."""
     if trigger.entity_status == ENTITY_EXISTS:
         return None
 
@@ -37,6 +37,7 @@ def draft_email(trigger: Trigger) -> dict[str, str] | None:
         "last_name": trigger.contact_last_name,
         "company_name": trigger.company_name,
         "domain": trigger.domain,
+        "website": f"https://{trigger.domain}" if trigger.domain else "",
         "hq_country": trigger.hq_country,
         "target_country": trigger.target_country,
         "target_country_name": country,

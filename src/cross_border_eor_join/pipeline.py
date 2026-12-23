@@ -13,8 +13,9 @@ from cross_border_eor_join.http import HttpError
 from cross_border_eor_join.jobs import isolate_cross_border, normalize_jobs
 from cross_border_eor_join.linter import lint_drafts
 from cross_border_eor_join.models import Company, JobPosting, Trigger
-from cross_border_eor_join.outputs import write_country_breakdown, write_drafts_csv, write_triggers_csv
+from cross_border_eor_join.outputs import write_country_breakdown, write_sequencer_drafts, write_triggers_csv
 from cross_border_eor_join.registry import RegistryChecker, build_registry_checker
+from cross_border_eor_join.sequencers import DEFAULT_SEQUENCER, normalize_sequencer
 from cross_border_eor_join.state import SeenCache
 
 
@@ -27,7 +28,7 @@ class PipelineConfig:
     registry_fixture: Path | None = None
     include_seen: bool = False
     reset_state: bool = False
-    skip_registry: bool = False
+    sequencer: str = DEFAULT_SEQUENCER
 
 
 @dataclass
@@ -37,6 +38,7 @@ class PipelineResult:
     skipped_seen: int
     jobs_fetched: int
     cross_border_roles: int
+    draft_files: list[Path]
 
 
 def run_pipeline(config: PipelineConfig, checker: RegistryChecker | None = None) -> PipelineResult:
@@ -110,7 +112,11 @@ def run_pipeline(config: PipelineConfig, checker: RegistryChecker | None = None)
 
     write_triggers_csv(config.output_dir / "cross_border_triggers.csv", triggers)
     write_country_breakdown(config.output_dir / "country_breakdown.json", triggers)
-    write_drafts_csv(config.output_dir / "email_drafts.csv", drafts)
+    draft_files = write_sequencer_drafts(
+        config.output_dir,
+        drafts,
+        sequencer=normalize_sequencer(config.sequencer),
+    )
 
     return PipelineResult(
         triggers=triggers,
@@ -118,6 +124,7 @@ def run_pipeline(config: PipelineConfig, checker: RegistryChecker | None = None)
         skipped_seen=skipped_seen,
         jobs_fetched=len(postings),
         cross_border_roles=len(cross_border),
+        draft_files=draft_files,
     )
 
 

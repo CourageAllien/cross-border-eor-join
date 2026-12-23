@@ -21,7 +21,7 @@ jobs:
       - name: Unit tests
         run: pytest -q
       - name: Sample pipeline
-        run: python -m cross_border_eor_join run --sample --reset-state
+        run: python -m cross_border_eor_join run --sample --reset-state --sequencer instantly
       - name: Copy linter
         run: python -m cross_border_eor_join lint outputs/email_drafts.csv
       - name: Upload drafts

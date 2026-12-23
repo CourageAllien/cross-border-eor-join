@@ -7,6 +7,7 @@ from pathlib import Path
 from cross_border_eor_join.cli import main
 from cross_border_eor_join.linter import lint_drafts
 from cross_border_eor_join.pipeline import PipelineConfig, run_pipeline
+from cross_border_eor_join.sequencers import SEQUENCER_FIELDS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -42,12 +43,14 @@ def test_sample_pipeline_writes_outputs_and_dedups(tmp_path: Path) -> None:
     assert breakdown_path.is_file()
 
     with drafts_path.open(newline="", encoding="utf-8") as handle:
-        drafts = list(csv.DictReader(handle))
+        reader = csv.DictReader(handle)
+        assert reader.fieldnames == SEQUENCER_FIELDS["instantly"]
+        drafts = list(reader)
     assert drafts
     assert lint_drafts(drafts) == []
-    draft_domains = {(row["domain"], row["target_country"]) for row in drafts}
-    assert ("heliopayments.example", "US") not in draft_domains
-    assert ("atlasfreight.example", "MX") not in draft_domains
+    draft_keys = {(row["website"], row["target_country"]) for row in drafts}
+    assert ("https://heliopayments.example", "US") not in draft_keys
+    assert ("https://atlasfreight.example", "MX") not in draft_keys
     for row in drafts:
         assert "job post" not in row["body"].lower()
         assert "registry" not in row["body"].lower()
