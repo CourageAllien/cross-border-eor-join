@@ -1,0 +1,6 @@
+company_name,domain,hq_country,ats_provider,ats_board,contact_email,contact_first_name,contact_last_name
+Northwind Analytics,northwindanalytics.example,US,greenhouse,northwindanalytics,alex@northwindanalytics.example,Alex,Chen
+Helio Payments,heliopayments.example,GB,lever,heliopayments,priya@heliopayments.example,Priya,Shah
+Cedar Robotics,cedarrobotics.example,DE,ashby,cedarrobotics,jonas@cedarrobotics.example,Jonas,Weber
+Lumen Health,lumenhealth.example,US,greenhouse,lumenhealth,sam@lumenhealth.example,Sam,Ortiz
+Atlas Freight,atlasfreight.example,CA,lever,atlasfreight,marie@atlasfreight.example,Marie,Dubois
